@@ -43,7 +43,9 @@ def test_chat_pipeline_failure_returns_500(mock_invoke):
     response = client.post("/chat", json={"session_id": "s1", "message": "Hi"})
 
     assert response.status_code == 500
-    assert "ollama connection refused" in response.json()["detail"]
+    # The log has the exception, the person gets one sentence.
+    detail = response.json()["detail"]
+    assert detail == "the model could not finish the work. Try again"
 
 
 def test_metrics_endpoint_exposes_prometheus_data():
@@ -88,7 +90,7 @@ def test_feedback_is_stored(mock_db):
 
     assert response.status_code == 200
     assert response.json() == {"id": "f-1", "session_id": "s1", "rating": -1}
-    mock_db.log_feedback.assert_called_once_with("s1", "q", "a", -1)
+    mock_db.log_feedback.assert_called_once_with("local:s1", "q", "a", -1)
 
 
 def test_feedback_rating_must_be_one_or_minus_one():
@@ -114,3 +116,20 @@ def test_consistency_run_uses_a_new_thread(mock_invoke):
         for c in mock_invoke.call_args_list
     }
     assert all(len(t.rsplit("_", 1)[-1]) == 8 for t in threads)
+
+
+@patch("memory_lab.api.memory_graph.invoke")
+def test_projects_do_not_share_a_memory(mock_invoke):
+    ai_message = type("Msg", (), {"content": "Hi."})()
+    mock_invoke.return_value = {"messages": [ai_message]}
+    seen = []
+    for project in ("7", "8"):
+        client.post(
+            "/chat",
+            json={"session_id": "s1", "message": "Hi"},
+            headers={"X-Evenbeam-Project": project},
+        )
+        state = mock_invoke.call_args
+        config = state.kwargs.get("config") or state.args[1]
+        seen.append((state.args[0]["user_id"], config["configurable"]["thread_id"]))
+    assert seen == [("space:7", "7:s1"), ("space:8", "8:s1")]

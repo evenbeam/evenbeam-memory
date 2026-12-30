@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+### Changed
+- An error is one sentence that says what to do. The log has the details.
+
+### Security
+- Facts, threads and ratings of one project are not visible in another.
+
 ## 1.0.0 (2026-12-22)
 
 ### Changed
