@@ -36,5 +36,13 @@ class FeedbackRecord(BaseModel):
     rating: int
 
 
+class ForgetRequest(BaseModel):
+    """What to delete: everything of some owners, and everything old."""
+
+    # "<project>/<owner>", as in MemorySpace.name.
+    owners: list[Name] = Field(default=[], max_length=10_000)
+    older_than_days: int | None = Field(default=None, ge=1, le=3650)
+
+
 class ConsistencyRequest(BaseModel):
     model: Name | None = None

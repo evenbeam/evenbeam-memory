@@ -2,6 +2,9 @@
 
 ## 1.1.0
 
+### Added
+- `POST /forget` deletes the facts, threads and ratings of some owners, and the facts and ratings that are older than some days.
+
 ### Changed
 - An error is one sentence that says what to do. The log has the details.
 

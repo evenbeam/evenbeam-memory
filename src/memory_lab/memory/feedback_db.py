@@ -1,6 +1,6 @@
 import sqlite3
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 
@@ -49,3 +49,18 @@ class FeedbackDB:
                 ),
             )
         return feedback_id
+
+    def forget(self, owners: list[str], older_than_days: int | None) -> None:
+        """Delete the ratings of ``owners``, and the old ones of everybody."""
+        with sqlite3.connect(self.db_path) as conn:
+            for owner in owners:
+                start = f"{owner}:"
+                conn.execute(
+                    "DELETE FROM memory_feedback WHERE substr(session_id, 1, ?) = ?",
+                    (len(start), start),
+                )
+            if older_than_days is not None:
+                before = datetime.now(UTC) - timedelta(days=older_than_days)
+                conn.execute(
+                    "DELETE FROM memory_feedback WHERE timestamp < ?", (before,)
+                )
