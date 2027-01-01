@@ -5,7 +5,7 @@ from typing import Annotated
 
 from evenbeam_sdk.observability.failures import FailureText
 from evenbeam_sdk.observability.instrumentation import instrument_app
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from langchain_core.messages import HumanMessage
 
@@ -24,6 +24,7 @@ from memory_lab.models import (
     FeedbackRecord,
     FeedbackRequest,
 )
+from memory_lab.space import MemorySpace
 
 app = FastAPI(
     title="Memory Lab API",
@@ -47,9 +48,7 @@ app.add_middleware(
 # persists across API requests for active sessions.
 memory_graph = build_memory_graph()
 feedback_db = FeedbackDB(os.getenv("FEEDBACK_DB_PATH", "feedback.db"))
-# The studio names the project of a call; the lab alone has one space. Facts,
-# threads and ratings of one project are not visible in another.
-Space = Annotated[str, Header(alias="X-Evenbeam-Project")]
+Space = Annotated[MemorySpace, Depends(MemorySpace.of_request)]
 SCENARIOS_PATH = os.getenv("CONSISTENCY_SCENARIOS_PATH", str(DEFAULT_SCENARIOS))
 
 
@@ -60,14 +59,14 @@ def health_check():
 
 
 @app.post("/chat", summary="Send a message and test memory retention")
-def chat_with_memory(request: ChatRequest, space: Space = "local") -> ChatResponse:
+def chat_with_memory(request: ChatRequest, space: Space) -> ChatResponse:
     """Processes a chat message using the real LangGraph memory agent."""
     try:
         # The thread is the short-term memory, the user_id the long-term one.
-        config = {"configurable": {"thread_id": f"{space}:{request.session_id}"}}
+        config = {"configurable": {"thread_id": space.thread(request.session_id)}}
         initial_state = {
             "messages": [HumanMessage(content=request.message)],
-            "user_id": f"space:{space}",
+            "user_id": space.name,
         }
         if request.model:
             initial_state["model"] = request.model
@@ -91,10 +90,10 @@ def chat_with_memory(request: ChatRequest, space: Space = "local") -> ChatRespon
 
 
 @app.post("/feedback", summary="Rate one answer: accurate (1) or wrong (-1)")
-def log_feedback(request: FeedbackRequest, space: Space = "local") -> FeedbackRecord:
+def log_feedback(request: FeedbackRequest, space: Space) -> FeedbackRecord:
     """Stores a rating of the memory retrieval for one answer."""
     feedback_id = feedback_db.log_feedback(
-        f"{space}:{request.session_id}",
+        space.thread(request.session_id),
         request.user_message,
         request.ai_response,
         request.rating,

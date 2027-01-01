@@ -48,5 +48,4 @@ class FeedbackDB:
                     datetime.now(UTC),
                 ),
             )
-        print(f"[Feedback] Logged rating {rating} for session {session_id}")
         return feedback_id

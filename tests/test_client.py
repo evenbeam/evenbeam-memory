@@ -90,7 +90,7 @@ def test_feedback_is_stored(mock_db):
 
     assert response.status_code == 200
     assert response.json() == {"id": "f-1", "session_id": "s1", "rating": -1}
-    mock_db.log_feedback.assert_called_once_with("local:s1", "q", "a", -1)
+    mock_db.log_feedback.assert_called_once_with("local/local:s1", "q", "a", -1)
 
 
 def test_feedback_rating_must_be_one_or_minus_one():
@@ -119,17 +119,21 @@ def test_consistency_run_uses_a_new_thread(mock_invoke):
 
 
 @patch("memory_lab.api.memory_graph.invoke")
-def test_projects_do_not_share_a_memory(mock_invoke):
+def test_projects_and_people_do_not_share_a_memory(mock_invoke):
     ai_message = type("Msg", (), {"content": "Hi."})()
     mock_invoke.return_value = {"messages": [ai_message]}
-    seen = []
-    for project in ("7", "8"):
+    seen = set()
+    for project, owner in (("7", "user-1"), ("7", "user-2"), ("8", "user-1")):
         client.post(
             "/chat",
             json={"session_id": "s1", "message": "Hi"},
-            headers={"X-Evenbeam-Project": project},
+            headers={"X-Evenbeam-Project": project, "X-Evenbeam-Owner": owner},
         )
         state = mock_invoke.call_args
-        config = state.kwargs.get("config") or state.args[1]
-        seen.append((state.args[0]["user_id"], config["configurable"]["thread_id"]))
-    assert seen == [("space:7", "7:s1"), ("space:8", "8:s1")]
+        config = state.kwargs["config"]
+        seen.add((state.args[0]["user_id"], config["configurable"]["thread_id"]))
+    assert seen == {
+        ("7/user-1", "7/user-1:s1"),
+        ("7/user-2", "7/user-2:s1"),
+        ("8/user-1", "8/user-1:s1"),
+    }
