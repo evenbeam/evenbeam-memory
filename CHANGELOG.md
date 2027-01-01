@@ -6,6 +6,7 @@
 - An error is one sentence that says what to do. The log has the details.
 
 ### Security
+- A text or a list over the limit gets a 422 before any work starts.
 - Current packages: `langchain-core` 1.x, `langgraph` 1.x and the MLflow 3 client.
 - Facts and threads belong to one person or one run of a project (`X-Evenbeam-Owner`). A fact that was saved before has no owner and is not read again.
 - Facts do not go to the log.
