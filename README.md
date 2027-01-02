@@ -13,8 +13,6 @@ _Formerly LLMOps Studio._
 
 **Tests if a model keeps and uses facts in a conversation: short-term memory of a session and long-term facts in ChromaDB.**
 
-> This README uses ASD-STE100 Simplified Technical English.
-
 ## How it works
 
 ```mermaid
@@ -63,3 +61,7 @@ The tests use fakes for the model and the stores. They need no GPU and no model 
 ## License
 
 Evenbeam is licensed under the Apache License 2.0. Versions released before 2026-12-21 were published under the MIT License. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+## Trademarks
+
+The Evenbeam name and logo are not licensed under Apache 2.0 and may not be used to endorse or name derived products without permission.
