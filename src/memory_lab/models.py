@@ -2,15 +2,16 @@
 
 from typing import Literal
 
+from evenbeam_sdk.limits import Name, Text
 from pydantic import BaseModel, Field
 
 
 class ChatRequest(BaseModel):
-    session_id: str
-    message: str
-    history: list[dict[str, str]] = []
+    session_id: Name
+    message: Text
+    history: list[dict[Name, Text]] = Field(default=[], max_length=200)
     # A model name of the gateway; default OLLAMA_DEFAULT_MODEL.
-    model: str | None = None
+    model: Name | None = None
 
 
 class ChatResponse(BaseModel):
@@ -23,9 +24,9 @@ class ChatResponse(BaseModel):
 
 
 class FeedbackRequest(BaseModel):
-    session_id: str
-    user_message: str
-    ai_response: str
+    session_id: Name
+    user_message: Text
+    ai_response: Text
     rating: Literal[1, -1] = Field(description="1: accurate, -1: wrong or forgotten.")
 
 
@@ -35,5 +36,13 @@ class FeedbackRecord(BaseModel):
     rating: int
 
 
+class ForgetRequest(BaseModel):
+    """What to delete: everything of some owners, and everything old."""
+
+    # "<project>/<owner>", as in MemorySpace.name.
+    owners: list[Name] = Field(default=[], max_length=10_000)
+    older_than_days: int | None = Field(default=None, ge=1, le=3650)
+
+
 class ConsistencyRequest(BaseModel):
-    model: str | None = None
+    model: Name | None = None

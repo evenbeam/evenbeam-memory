@@ -1,21 +1,20 @@
 [project]
 name = "evenbeam-memory"
-version = "1.0.0"
+version = "1.1.0"
 description = "Evenbeam laboratory for testing and evaluating LLM memory strategies."
 license = "Apache-2.0"
 requires-python = ">=3.11"
 authors = [
-  { name = "Muhammet Ali Varlik", email = "iletisim.muhammetalivarlik@gmail.com" }
+  { name = "Muhammet Ali Varlık", email = "iletisim.muhammetalivarlik@gmail.com" }
 ]
 
 dependencies = [
   "python-dotenv",
-  "langchain>=0.3,<0.4",
-  "langchain-core>=0.3,<0.4",
-  "langchain-ollama>=0.3",
-  "langgraph>=0.2,<0.3",
+  "langchain-core>=1.2.22,<2",
+  "langchain-ollama>=1,<2",
+  "langgraph>=1.0.10,<2",
   "chromadb>=0.4.0",
-  "mlflow>=2.10.0",
+  "mlflow-skinny>=3.19,<4",
   "evenbeam-sdk"
 ]
 
