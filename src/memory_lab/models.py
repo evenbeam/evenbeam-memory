@@ -2,8 +2,8 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
 from evenbeam_sdk.limits import Name, Text
+from pydantic import BaseModel, Field
 
 
 class ChatRequest(BaseModel):
